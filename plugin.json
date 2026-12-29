@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "com.capslocklite.autosubtitle",
+  "name": "自动排版",
+  "version": "1.2.0",
+  "author": "CapsLock Lite 社区",
+  "description": "一键整理选中的字幕文字：七类中文标点与空白作为分隔，按「每行最短字数」在短语边界自动换行。",
+  "license": "MIT",
+  "min_host_version": "1.32.1",
+  "source_sha256": "ee0414eb6e79a1e3b58d662c0ab9517a12bf5a9d200fc4cecdaf87cfa797c88e",
+  "icon_sha256": "fdb195e66572134ce201433ed3d7c114ddb79212ab087533bcec8901b91d962a"
+}
