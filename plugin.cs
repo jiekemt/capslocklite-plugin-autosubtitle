@@ -16,7 +16,7 @@ namespace CapsLockLite.Plugins.AutoSubtitle
     {
         public string Id { get { return "com.capslocklite.autosubtitle"; } }
         public string Name { get { return "自动排版"; } }
-        public string Version { get { return "1.2.0"; } }
+        public string Version { get { return "1.2.1"; } }
         public string Author { get { return "CapsLock Lite 社区"; } }
         public string Description { get { return "一键字幕排版：将选中文本的标点符号替换为空格，然后按设置长度切分换行。"; } }
 

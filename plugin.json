@@ -2,11 +2,133 @@
   "schema_version": 1,
   "id": "com.capslocklite.autosubtitle",
   "name": "自动排版",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "CapsLock Lite 社区",
   "description": "一键整理选中的字幕文字：七类中文标点与空白作为分隔，按「每行最短字数」在短语边界自动换行。",
   "license": "MIT",
   "min_host_version": "1.32.1",
-  "source_sha256": "ee0414eb6e79a1e3b58d662c0ab9517a12bf5a9d200fc4cecdaf87cfa797c88e",
+  "source_sha256": "cee39ceccbc38973b2557f49a3c4fcd4fe04e035fd70f9832397334c1f720d1d",
+  "icon": {
+    "viewBox": 64,
+    "stroke": 4.2,
+    "shapes": [
+      {
+        "type": "polygon",
+        "points": [
+          [
+            16,
+            9
+          ],
+          [
+            38,
+            9
+          ],
+          [
+            50,
+            21
+          ],
+          [
+            50,
+            55
+          ],
+          [
+            16,
+            55
+          ]
+        ],
+        "paint": "tint"
+      },
+      {
+        "type": "polygon",
+        "points": [
+          [
+            16,
+            9
+          ],
+          [
+            38,
+            9
+          ],
+          [
+            50,
+            21
+          ],
+          [
+            50,
+            55
+          ],
+          [
+            16,
+            55
+          ]
+        ],
+        "paint": "stroke"
+      },
+      {
+        "type": "line",
+        "points": [
+          [
+            38,
+            9
+          ],
+          [
+            38,
+            21
+          ],
+          [
+            50,
+            21
+          ]
+        ],
+        "paint": "stroke",
+        "width": 3.6
+      },
+      {
+        "type": "line",
+        "points": [
+          [
+            24,
+            32
+          ],
+          [
+            44,
+            32
+          ]
+        ],
+        "paint": "stroke",
+        "width": 4.2
+      },
+      {
+        "type": "line",
+        "points": [
+          [
+            24,
+            41
+          ],
+          [
+            39,
+            41
+          ]
+        ],
+        "paint": "stroke",
+        "width": 4.2
+      },
+      {
+        "type": "line",
+        "points": [
+          [
+            24,
+            50
+          ],
+          [
+            34,
+            50
+          ]
+        ],
+        "paint": "stroke",
+        "width": 4.2
+      }
+    ]
+  },
   "icon_sha256": "fdb195e66572134ce201433ed3d7c114ddb79212ab087533bcec8901b91d962a"
 }
