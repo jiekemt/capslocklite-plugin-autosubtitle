@@ -3,7 +3,7 @@
 把需要处理的文字**先选中**，按一次快捷键，选中的内容就变成适合字幕使用的短句列表：七类中文标点和空白作为分隔符，累计到「每行最短字数」后只在下一个分隔边界处换行，不会从中间强行切开一个完整句子。
 
 - 插件 Id：`com.capslocklite.autosubtitle`
-- 版本：`1.2.2`
+- 版本：`1.2.3`
 - 作者：CapsLock Lite 社区
 - 许可证：MIT（见 [LICENSE](LICENSE)）
 - 最低宿主版本：`1.32.1`（需要支持 `IPluginActionPresentation` 的 CapsLock Lite）

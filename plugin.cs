@@ -16,7 +16,7 @@ namespace CapsLockLite.Plugins.AutoSubtitle
     {
         public string Id { get { return "com.capslocklite.autosubtitle"; } }
         public string Name { get { return "自动排版"; } }
-        public string Version { get { return "1.2.2"; } }
+        public string Version { get { return "1.2.3"; } }
         public string Author { get { return "CapsLock Lite 社区"; } }
         public string Description { get { return "一键字幕排版：将选中文本的标点符号替换为空格，然后按设置长度切分换行。"; } }
 
@@ -36,7 +36,7 @@ namespace CapsLockLite.Plugins.AutoSubtitle
         public string Id { get { return "format"; } }
         public string Category { get { return "自动排版"; } }
         public string Name { get { return "一键字幕排版"; } }
-        public string Description { get { return "将当前选中的文字拆成短句列表：累计到「每行最短字数」后，在间隔出换行，不会强行切开。"; } }
+        public string Description { get { return "将当前选中的文字拆成短句列表：累计到「每行最短字数」后，在间隔处换行，不会强行切开。"; } }
         public ActionParamKind ParamKind { get { return ActionParamKind.Count; } }
         public string DefaultParam { get { return "20"; } }
         public bool Repeatable { get { return false; } }
