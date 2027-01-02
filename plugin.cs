@@ -16,7 +16,7 @@ namespace CapsLockLite.Plugins.AutoSubtitle
     {
         public string Id { get { return "com.capslocklite.autosubtitle"; } }
         public string Name { get { return "自动排版"; } }
-        public string Version { get { return "1.2.3"; } }
+        public string Version { get { return "1.2.4"; } }
         public string Author { get { return "CapsLock Lite 社区"; } }
         public string Description { get { return "一键字幕排版：将选中文本的标点符号替换为空格，然后按设置长度切分换行。"; } }
 
@@ -31,7 +31,8 @@ namespace CapsLockLite.Plugins.AutoSubtitle
         private static readonly object Gate = new object();
         private const uint VkC = 0x43;
         private const uint VkV = 0x56;
-        private const int CopyWaitMs = 1200;
+        private const int CopyAttemptWaitMs = 300;
+        private const int CopyAttempts = 2;
 
         public string Id { get { return "format"; } }
         public string Category { get { return "自动排版"; } }
@@ -107,13 +108,31 @@ namespace CapsLockLite.Plugins.AutoSubtitle
             // Work only on the caller's current selection. Never send Ctrl+A here:
             // the user chooses the range beforehand, and an empty selection must be
             // left completely untouched.
-            uint copySequence = NativeMethods.GetClipboardSequenceNumber();
-            if (!NativeMethods.SendChord(VkC))
+            // A single synthetic Ctrl+C can be missed by the target editor right
+            // after a fresh selection (the first press is lost, the next one works).
+            // Give each attempt a normal key hold, wait 300 ms for the copy to
+            // land, and retry once before concluding that nothing is selected.
+            bool copied = false;
+            for (int attempt = 0; attempt < CopyAttempts; attempt++)
             {
-                context.Error("无法复制已选文字；原文未修改。");
-                return;
+                if (attempt > 0 && NativeMethods.GetForegroundWindow() != foreground)
+                {
+                    context.Error("焦点已切换，未读取或修改文字。");
+                    return;
+                }
+                uint copySequence = NativeMethods.GetClipboardSequenceNumber();
+                if (!NativeMethods.SendChord(VkC))
+                {
+                    context.Error("无法复制已选文字；原文未修改。");
+                    return;
+                }
+                if (NativeMethods.WaitForClipboardChange(copySequence, CopyAttemptWaitMs))
+                {
+                    copied = true;
+                    break;
+                }
             }
-            if (!NativeMethods.WaitForClipboardChange(copySequence, CopyWaitMs))
+            if (!copied)
             {
                 // Standard edit controls leave the clipboard sequence untouched when
                 // Ctrl+C has nothing selected. Treat that as a normal no-op, not an
@@ -190,6 +209,11 @@ namespace CapsLockLite.Plugins.AutoSubtitle
         private const uint InputKeyboard = 1;
         private const uint KeyEventKeyUp = 0x0002;
         private const uint VkControl = 0x11;
+        // Some editors (Adobe text fields, IME-backed inputs) drop a synthetic
+        // chord whose modifier and key events arrive with no hold time. Keep
+        // each step down briefly, like a real key press.
+        private const int ChordModifierHoldMs = 15;
+        private const int ChordKeyHoldMs = 20;
 
         [StructLayout(LayoutKind.Sequential)]
         private struct MouseInput
@@ -259,33 +283,42 @@ namespace CapsLockLite.Plugins.AutoSubtitle
             return input;
         }
 
-        private static void ReleaseChord(uint virtualKey)
+        private static bool SendOne(Input input)
         {
-            try
-            {
-                Input[] release = new Input[]
-                {
-                    KeyboardEvent(virtualKey, true),
-                    KeyboardEvent(VkControl, true)
-                };
-                SendInput((uint)release.Length, release, Marshal.SizeOf(typeof(Input)));
-            }
+            Input[] inputs = new Input[] { input };
+            return SendInput(1, inputs, Marshal.SizeOf(typeof(Input))) == 1;
+        }
+
+        private static void ReleaseKey(uint virtualKey)
+        {
+            try { SendOne(KeyboardEvent(virtualKey, true)); }
             catch { }
         }
 
         internal static bool SendChord(uint virtualKey)
         {
-            Input[] inputs = new Input[]
+            bool controlDown = false;
+            bool keyDown = false;
+            try
             {
-                KeyboardEvent(VkControl, false),
-                KeyboardEvent(virtualKey, false),
-                KeyboardEvent(virtualKey, true),
-                KeyboardEvent(VkControl, true)
-            };
-            uint sent = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(Input)));
-            if (sent == inputs.Length) return true;
-            if (sent > 0) ReleaseChord(virtualKey);
-            return false;
+                if (!SendOne(KeyboardEvent(VkControl, false))) return false;
+                controlDown = true;
+                Thread.Sleep(ChordModifierHoldMs);
+                if (!SendOne(KeyboardEvent(virtualKey, false))) return false;
+                keyDown = true;
+                Thread.Sleep(ChordKeyHoldMs);
+                if (!SendOne(KeyboardEvent(virtualKey, true))) return false;
+                keyDown = false;
+                Thread.Sleep(ChordModifierHoldMs);
+                if (!SendOne(KeyboardEvent(VkControl, true))) return false;
+                controlDown = false;
+                return true;
+            }
+            finally
+            {
+                if (keyDown) ReleaseKey(virtualKey);
+                if (controlDown) ReleaseKey(VkControl);
+            }
         }
 
         internal static IntPtr GetForegroundWindow()
